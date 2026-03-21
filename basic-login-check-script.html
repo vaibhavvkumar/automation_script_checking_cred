@@ -1,78 +1,68 @@
-<html>
-<head>
-<title>herokuapp.java</title>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<style type="text/css">
-.s0 { color: #cf8e6d;}
-.s1 { color: #bcbec4;}
-.s2 { color: #bcbec4;}
-.s3 { color: #6aab73;}
-.s4 { color: #7a7e85;}
-</style>
-</head>
-<body bgcolor="#191a1c">
-<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
-<tr><td><center>
-<font face="Arial, Helvetica" color="#000000">
-herokuapp.java</font>
-</center></td></tr></table>
-<pre><span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">openqa</span><span class="s2">.</span><span class="s1">selenium</span><span class="s2">.</span><span class="s1">Alert</span><span class="s2">;</span>
-<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">openqa</span><span class="s2">.</span><span class="s1">selenium</span><span class="s2">.</span><span class="s1">By</span><span class="s2">;</span>
-<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">openqa</span><span class="s2">.</span><span class="s1">selenium</span><span class="s2">.</span><span class="s1">WebDriver</span><span class="s2">;</span>
-<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">openqa</span><span class="s2">.</span><span class="s1">selenium</span><span class="s2">.</span><span class="s1">WebElement</span><span class="s2">;</span>
-<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">openqa</span><span class="s2">.</span><span class="s1">selenium</span><span class="s2">.</span><span class="s1">chrome</span><span class="s2">.</span><span class="s1">ChromeDriver</span><span class="s2">;</span>
+import time
+from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import sync_playwright
 
-<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">time</span><span class="s2">.</span><span class="s1">Duration</span><span class="s2">;</span>
+def run():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False , slow_mo=1000)
+        page = browser.new_page()
+        page.goto("https://demowebshop.tricentis.com/")
+        print("Page title:", page.title())
+        page.wait_for_timeout(5000)
+        page.locator("#newsletter-email").fill('vaibhav.demoemail123')
+        page.locator("#newsletter-subscribe-button").click()
+        page.wait_for_selector("#newsletter-result-block", state="visible")
+        message = page.locator("#newsletter-result-block").inner_text()
+        print("Warning message: ",message)
+        page.locator("#newsletter-email").fill("") 
+        page.locator("#newsletter-email").fill('test.vaibhav@yahoo.com')
+        page.locator("#newsletter-subscribe-button").click()
+        page.click("text=Books")
+        page.locator("#products-orderby").select_option(label="Price: High to Low")
+        page.locator('img[src="https://demowebshop.tricentis.com/content/images/thumbs/0000133_fiction_125.jpeg"]').click()
+        page.click("text=Add to cart")
+        page.go_back()
+        page.locator("#products-viewmode").select_option(label="List")
+        page.go_back()   
+        page.goto('https://demowebshop.tricentis.com/')
+        page.locator("#pollanswers-2").click()     
+        page.locator("#vote-poll-1").click()
+        cart_qty = page.locator("#topcartlink .cart-qty").inner_text()
+        cart_count = int(cart_qty.strip("()"))
+        if cart_count > 0:
+            print(f"✅ Cart incremented! Count: {cart_count}")
+        else:
+            print("❌ Cart did NOT increment.")
+        page.locator("#small-searchterms").fill("Health Book")
+        page.keyboard.press('Enter')
+        page.click("text= Register")
+        page.locator("#gender-male").click()
+        page.locator("#FirstName").fill("buoyant")
+        page.locator("#LastName").fill("tester")
+        page.locator("#Email").fill("buoyant1.tester@yahoo.com")
+        page.locator("#Password").fill("ilovemyindia")
+        page.locator("#ConfirmPassword").fill("ilovemyindia")
 
-<span class="s0">public class </span><span class="s1">herokuapp </span><span class="s2">{</span>
-    <span class="s0">public static void </span><span class="s1">main</span><span class="s2">(</span><span class="s1">String</span><span class="s2">[] </span><span class="s1">args</span><span class="s2">) {</span>
-        <span class="s1">WebDriver driver </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ChromeDriver</span><span class="s2">();</span>
-        <span class="s1">System</span><span class="s2">.</span><span class="s1">setProperty</span><span class="s2">(</span><span class="s3">&quot;webdriver.chrome.driver&quot;</span><span class="s2">, </span><span class="s3">&quot;chromedriver.exe&quot;</span><span class="s2">);</span>
+        before_text = page.locator(".header-links .ico-register").inner_text()
+        print("Before registration:", before_text)
 
-        <span class="s4">//Browser will be maximized</span>
-<span class="s4">//        driver().manage().window().maximize();</span>
+        page.locator(".button-1.register-next-step-button").click()
 
-        <span class="s4">//Hitting the URL</span>
-        <span class="s1">driver</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s3">&quot;https://the-internet.herokuapp.com/login&quot;</span><span class="s2">);</span>
+        page.wait_for_selector(".header-links .account")
+        after_text = page.locator(".header-links .account").inner_text()
+        print("After registration:", after_text)
 
-        <span class="s4">//Targetting up the username box</span>
-        <span class="s1">WebElement usernamebox </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">id</span><span class="s2">(</span><span class="s3">&quot;username&quot;</span><span class="s2">));</span>
+            # VALIDATION
+        if after_text.lower() != before_text.lower():
+            print("✅ Header updated successfully with user email")
+        else:
+            print("❌ Header did NOT update")
 
-        <span class="s4">//Filling up the username</span>
-        <span class="s1">String fillid </span><span class="s2">= </span><span class="s3">&quot;tomsmith&quot;</span><span class="s2">;</span>
-        <span class="s1">usernamebox</span><span class="s2">.</span><span class="s1">sendKeys</span><span class="s2">(</span><span class="s1">fillid</span><span class="s2">);</span>
+        page.click("text=Log out")
+        page.pause()
+        browser.close()
 
-        <span class="s4">//Targetting up the password box</span>
-        <span class="s1">WebElement passwordbox </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">id</span><span class="s2">(</span><span class="s3">&quot;password&quot;</span><span class="s2">));</span>
+        # Written by Vaibhav Kumar @Buoyant Capital on 20th March 2026
 
-        <span class="s4">//Filling up the passsword</span>
-        <span class="s1">String fillpassword </span><span class="s2">= </span><span class="s3">&quot;SuperSecretPassword!&quot;</span><span class="s2">;</span>
-        <span class="s1">passwordbox</span><span class="s2">.</span><span class="s1">sendKeys</span><span class="s2">(</span><span class="s1">fillpassword</span><span class="s2">);</span>
-
-        <span class="s4">//Targetting Xpath Of Login button</span>
-        <span class="s1">WebElement loginbtn </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">xpath</span><span class="s2">(</span><span class="s3">&quot;//*[@id=</span><span class="s0">\&quot;</span><span class="s3">login</span><span class="s0">\&quot;</span><span class="s3">]/button&quot;</span><span class="s2">));</span>
-        <span class="s1">loginbtn</span><span class="s2">.</span><span class="s1">click</span><span class="s2">();</span>
-
-        <span class="s4">//Clicking Alert</span>
-        <span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">id</span><span class="s2">(</span><span class="s3">&quot;alertButton&quot;</span><span class="s2">)).</span><span class="s1">click</span><span class="s2">();</span>
-        <span class="s1">Alert alert </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">switchTo</span><span class="s2">().</span><span class="s1">alert</span><span class="s2">();</span>
-        <span class="s1">alert</span><span class="s2">.</span><span class="s1">accept</span><span class="s2">();</span>
-
-        <span class="s4">//Checking Title On WebPage</span>
-        <span class="s1">String ExpectedTitle </span><span class="s2">= </span><span class="s3">&quot;Welcome to the Secure Area. When you are done click logout below.&quot;</span><span class="s2">;</span>
-        <span class="s1">WebElement HomePage </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">id</span><span class="s2">(</span><span class="s3">&quot;//*[@id=</span><span class="s0">\&quot;</span><span class="s3">content</span><span class="s0">\&quot;</span><span class="s3">]/div/h4&quot;</span><span class="s2">));</span>
-        <span class="s0">if </span><span class="s2">(</span><span class="s1">HomePage</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">equals</span><span class="s2">(</span><span class="s1">ExpectedTitle</span><span class="s2">)){</span>
-            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;Test has passed!&quot;</span><span class="s2">);</span>
-        <span class="s2">}</span>
-        <span class="s0">else </span><span class="s2">{</span>
-            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;Test has failed&quot;</span><span class="s2">);</span>
-        <span class="s2">}</span>
-
-        <span class="s4">//Clicking Logout Button</span>
-        <span class="s1">WebElement logoutbtn </span><span class="s2">= </span><span class="s1">driver</span><span class="s2">.</span><span class="s1">findElement</span><span class="s2">(</span><span class="s1">By</span><span class="s2">.</span><span class="s1">xpath</span><span class="s2">(</span><span class="s3">&quot;//*[@id=</span><span class="s0">\&quot;</span><span class="s3">content</span><span class="s0">\&quot;</span><span class="s3">]/div/a&quot;</span><span class="s2">));</span>
-        <span class="s1">logoutbtn</span><span class="s2">.</span><span class="s1">click</span><span class="s2">();</span>
-
-    <span class="s2">}</span>
-<span class="s2">}</span></pre>
-</body>
-</html>
+if __name__ == "__main__":
+    run()
